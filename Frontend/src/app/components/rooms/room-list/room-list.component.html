@@ -1,0 +1,146 @@
+<div class="max-w-6xl mx-auto p-6">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-gray-800">All Rooms</h2>
+    
+    <button 
+      *ngIf="authService.isAdmin()"
+      (click)="showAddForm = true" 
+      class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center">
+      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+      </svg>
+      Add Room
+    </button>
+  </div>
+
+  <div *ngIf="showAddForm && authService.isAdmin()" class="bg-white p-6 rounded-lg shadow-md mb-6">
+    <h3 class="text-xl font-semibold mb-4">Add New Room</h3>
+    
+    <form (ngSubmit)="addRoom()" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Room Name *</label>
+          <input 
+            type="text" 
+            [(ngModel)]="newRoom.name" 
+            name="name"
+            required
+            class="w-full border rounded-lg p-2">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium mb-1">Capacity *</label>
+          <input 
+            type="number" 
+            [(ngModel)]="newRoom.capacity" 
+            name="capacity"
+            min="1"
+            required
+            class="w-full border rounded-lg p-2">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium mb-1">Location *</label>
+          <input 
+            type="text" 
+            [(ngModel)]="newRoom.location" 
+            name="location"
+            required
+            class="w-full border rounded-lg p-2">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1">Amenities</label>
+        <textarea 
+          [(ngModel)]="newRoom.amenities" 
+          name="amenities"
+          rows="2"
+          placeholder="e.g., Projector, Whiteboard, WiFi, Air Conditioning"
+          class="w-full border rounded-lg p-2"></textarea>
+      </div>
+
+      <div class="flex gap-2">
+        <button 
+          type="submit"
+          [disabled]="!newRoom.name || !newRoom.capacity || !newRoom.location"
+          class="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white px-6 py-2 rounded-lg">
+          Create Room
+        </button>
+        <button 
+          type="button"
+          (click)="resetForm()"
+          class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-8">
+    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+    <p class="mt-2 text-gray-500">Loading rooms...</p>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error && !loading" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+    {{ error }}
+  </div>
+
+  <!-- Rooms Table -->
+  <div *ngIf="!loading && !error" class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="w-full">
+      <thead class="bg-blue-100">
+        <tr>
+          <th class="p-3 text-left">Name</th>
+          <th class="p-3 text-left">Location</th>
+          <th class="p-3 text-left">Capacity</th>
+          <th class="p-3 text-left">Amenities</th>
+          <th class="p-3 text-left">Available</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let room of rooms; let i = index" 
+            [class.bg-gray-50]="i % 2 === 0"
+            class="border-b hover:bg-blue-50">
+          <td class="p-3 font-medium">{{ room.name }}</td>
+          <td class="p-3">{{ room.location }}</td>
+          <td class="p-3">{{ room.capacity }} people</td>
+          <td class="p-3">
+            <div class="flex flex-wrap gap-1">
+              <span *ngFor="let amenity of getAmenitiesArray(room.amenities)" 
+                    class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                {{ amenity }}
+              </span>
+              <span *ngIf="!room.amenities" class="text-gray-500 text-xs">No amenities</span>
+            </div>
+          </td>
+          <td class="p-3">
+            <span [class]="room.available ? 'text-green-600' : 'text-red-600'" 
+                  class="font-medium">
+              {{ room.available ? 'Yes' : 'No' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State -->
+    <div *ngIf="rooms.length === 0 && !loading && !error" class="text-center py-12">
+      <div class="text-gray-400 mb-4">
+        <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+        </svg>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-600 mb-2">No rooms available</h3>
+      <p class="text-gray-500 mb-4">There are no conference rooms available at the moment.</p>
+      <button 
+        *ngIf="authService.isAdmin()"
+        (click)="showAddForm = true"
+        class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg">
+        Add Your First Room
+      </button>
+    </div>
+  </div>
+</div>

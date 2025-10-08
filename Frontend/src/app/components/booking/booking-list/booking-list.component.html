@@ -1,0 +1,102 @@
+<div class="max-w-6xl mx-auto p-6">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-gray-800">
+      {{ pageTitle }}
+    </h2>
+    <a 
+      routerLink="/dashboard/bookings/new" 
+      class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center">
+      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+      </svg>
+      New Booking
+    </a>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+    {{ error }}
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-8">
+    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+    <p class="mt-2 text-gray-500">Loading bookings...</p>
+  </div>
+
+  <!-- Bookings Table -->
+  <div *ngIf="!loading && bookings.length > 0" class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="w-full">
+      <thead class="bg-blue-100">
+        <tr>
+          <th class="p-3 text-left">Room</th>
+          <th class="p-3 text-left">Start Time</th>
+          <th class="p-3 text-left">End Time</th>
+          <th class="p-3 text-left">Status</th>
+          <th *ngIf="isAdminUser" class="p-3 text-left">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let booking of bookings; let i = index" 
+            [class.bg-gray-50]="i % 2 === 0"
+            class="border-b hover:bg-blue-50 transition-colors">
+          <td class="p-3 font-medium">{{ booking.room ? booking.room.name : 'N/A' }}</td>
+          <td class="p-3">{{ booking.startTime | date: 'medium' }}</td>
+          <td class="p-3">{{ booking.endTime | date: 'medium' }}</td>
+          <td class="p-3">
+            <span [class]="getStatusClass(booking.status)" class="px-3 py-1 rounded-full text-sm font-medium">
+              {{ booking.status }}
+            </span>
+          </td>
+          <td *ngIf="isAdminUser" class="p-3">
+            <div class="flex space-x-2">
+              <button 
+                *ngIf="booking.status === 'PENDING'"
+                (click)="approveBooking(booking.id)" 
+                class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm transition-colors flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                Approve
+              </button>
+              <button 
+                *ngIf="booking.status === 'PENDING'"
+                (click)="rejectBooking(booking.id)" 
+                class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm transition-colors flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+                Reject
+              </button>
+              <span *ngIf="booking.status !== 'PENDING'" class="text-gray-500 text-sm italic">
+                No actions available
+              </span>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && bookings.length === 0 && !error" class="text-center py-12">
+    <div class="text-gray-400 mb-4">
+      <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+      </svg>
+    </div>
+    <h3 class="text-lg font-semibold text-gray-600 mb-2">No bookings found</h3>
+    <p class="text-gray-500 mb-4">
+      {{ isAdminUser ? 
+         'There are no bookings in the system yet.' : 
+         'You haven\'t made any bookings yet.' 
+      }}
+    </p>
+    <a 
+      *ngIf="!isAdminUser"
+      routerLink="/dashboard/bookings/new" 
+      class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors">
+      Create Your First Booking
+    </a>
+  </div>
+</div>

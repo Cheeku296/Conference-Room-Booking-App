@@ -1,0 +1,106 @@
+<div class="flex flex-col lg:flex-row min-h-screen bg-gray-50">
+  <!-- Mobile Header -->
+  <div class="lg:hidden bg-white shadow-sm p-4 flex justify-between items-center">
+    <h2 class="text-xl font-bold text-blue-600">Conference App</h2>
+    <button 
+      (click)="toggleMobileMenu()" 
+      class="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Sidebar -->
+  <aside 
+    [class.hidden]="!mobileMenuOpen && !isLargeScreen" 
+    [class.flex]="mobileMenuOpen || isLargeScreen"
+    class="lg:w-64 bg-white shadow-lg p-6 flex-col lg:flex">
+    <!-- App Title - Hidden on mobile since it's in header -->
+    <h2 class="text-2xl font-bold text-blue-600 mb-2 hidden lg:block">Conference App</h2>
+    
+    <!-- User Info -->
+    <div class="mb-6 p-3 bg-blue-50 rounded-lg">
+      <p class="text-sm font-medium text-blue-800">
+        {{ authService.getUserRole() === 'ROLE_ADMIN' ? 'Administrator' : 'User' }}
+      </p>
+      <p class="text-xs text-blue-600 mt-1">
+        {{ authService.getUserRole() === 'ROLE_ADMIN' ? 'Full access' : 'Book rooms only' }}
+      </p>
+    </div>
+    
+    <!-- Navigation Section -->
+    <nav class="space-y-2 flex-1">
+      <!-- My Bookings / All Bookings -->
+      <a 
+        routerLink="/dashboard/bookings" 
+        routerLinkActive="bg-blue-50 text-blue-600 font-semibold lg:border-r-2 border-blue-600"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="block p-3 rounded-lg hover:bg-gray-100 transition-colors duration-200 text-gray-700"
+        (click)="closeMobileMenu()">
+        📅 {{ authService.isAdmin() ? 'All Bookings' : 'My Bookings' }}
+      </a>
+      
+      <!-- New Booking - For users only -->
+      <a 
+        *ngIf="!authService.isAdmin()"
+        routerLink="/dashboard/bookings/new" 
+        routerLinkActive="bg-blue-50 text-blue-600 font-semibold lg:border-r-2 border-blue-600"
+        class="block p-3 rounded-lg hover:bg-gray-100 transition-colors duration-200 text-gray-700"
+        (click)="closeMobileMenu()">
+        ➕ New Booking
+      </a>
+      
+      <!-- Browse Rooms - For regular users -->
+      <a 
+        *ngIf="!authService.isAdmin()"
+        routerLink="/dashboard/rooms" 
+        routerLinkActive="bg-blue-50 text-blue-600 font-semibold lg:border-r-2 border-blue-600"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="block p-3 rounded-lg hover:bg-gray-100 transition-colors duration-200 text-gray-700"
+        (click)="closeMobileMenu()">
+        🏢 Browse Rooms
+      </a>
+      
+      <!-- Manage Rooms - For admins only -->
+      <a 
+        *ngIf="authService.isAdmin()"
+        routerLink="/dashboard/rooms/manage" 
+        routerLinkActive="bg-blue-50 text-blue-600 font-semibold lg:border-r-2 border-blue-600"
+        class="block p-3 rounded-lg hover:bg-gray-100 transition-colors duration-200 text-gray-700"
+        (click)="closeMobileMenu()">
+        🛠️ Manage Rooms
+      </a>
+    </nav>
+
+    <!-- Logout Button -->
+    <button 
+      (click)="logout()" 
+      class="mt-8 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg w-full transition-colors duration-200 flex items-center justify-center">
+      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+      </svg>
+      Logout
+    </button>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-4 lg:p-8">
+    <!-- Header - Simplified without action buttons -->
+    <div class="bg-white rounded-lg shadow-sm p-4 lg:p-6 mb-6">
+      <div>
+        <h1 class="text-2xl lg:text-3xl font-bold text-gray-800 mb-2">
+          Welcome to Conference Room Booking
+        </h1>
+        <p class="text-gray-600 text-sm lg:text-base">
+          {{ authService.isAdmin() ? 
+             'Manage rooms and oversee all bookings' : 
+             'Book conference rooms for your meetings' 
+          }}
+        </p>
+      </div>
+    </div>
+
+    <router-outlet></router-outlet>
+  </main>
+</div>
