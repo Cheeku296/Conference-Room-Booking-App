@@ -29,7 +29,7 @@ Conference-Room-Booking-App/
 
 ```bash
 cd Backend
-# Update database settings in src/main/resources/application.properties
+# Update database settings in src/main/resources/application.properties ( Replace the database connection string, username, password with your credentials)
 mvn clean install
 mvn spring-boot:run
 Backend runs at http://localhost:8080. 
@@ -41,6 +41,8 @@ npm install
 ng serve
 Frontend runs at http://localhost:4200.
 ```
+
+
 
 ### Usage
 - Access the frontend via browser at http://localhost:4200
